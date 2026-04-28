@@ -11,26 +11,32 @@ export const useSignup = () => {
     setIsLoading(true)
     setError(null)
 
-    const response = await fetch(buildApiUrl('/auth/signup'), {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ email, password })
-    })
-    const json = await response.json()
+    try {
+      const response = await fetch(buildApiUrl('/auth/signup'), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email, password })
+      })
 
-    if (!response.ok) {
-      setIsLoading(false)
-      setError(json.error)
-    }
-    if (response.ok) {
-      // save the user to local storage
+      let json = null
+      try {
+        json = await response.json()
+      } catch {
+        json = null
+      }
+
+      if (!response.ok) {
+        setIsLoading(false)
+        setError(json?.error || 'Signup failed. Check API URL/CORS settings.')
+        return
+      }
+
       localStorage.setItem('user', JSON.stringify(json))
-
-      // update the auth context
       dispatch({type: 'LOGIN', payload: json})
-
-      // update loading state
       setIsLoading(false)
+    } catch {
+      setIsLoading(false)
+      setError('Unable to reach server. Check Render API URL and CORS.')
     }
   }
 
