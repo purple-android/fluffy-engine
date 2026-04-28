@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: mern-file-uploader
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci --prefix frontend && npm run build --prefix frontend && npm ci --prefix backend
+    startCommand: npm start --prefix backend
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: FRONTEND_BUILD_PATH
+        value: /opt/render/project/src/frontend/build
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: SECRET
+        sync: false
+    healthCheckPath: /health
+    disk:
+      name: uploads
+      mountPath: /opt/render/project/src/backend/uploads
+      sizeGB: 1
+
